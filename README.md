@@ -15,7 +15,7 @@
   - 영업일당 협회 1회 호출(응답 약 38MB), 순차. 원본은 저장하지 않고 ETF 행만 `.cache/`에 남겨 끊기면 이어 받습니다.
   - 응답이 잘렸거나 종목 수가 급감하면 `data/`를 바꾸지 않고 멈춥니다.
 - `data/funds.json`: 종목코드와 협회 펀드코드 연결. 새 상장은 펀드명이 정확히 하나로 맞을 때만 자동 연결하고, 안 맞으면 `unlinked`에 남습니다. 확인한 뒤 `funds`에 직접 넣습니다(`manual`은 사람이 확인해 넣은 종목). 직접 넣은 뒤에는 `python scripts/collect.py 20260101 <오늘>`을 한 번 실행해야 과거 값이 채워집니다.
-- `.github/workflows/collect.yml`: 평일 10:23·18:23(한국시간) 자동 갱신. 아직 한 번도 실행하지 않았고, GitHub 러너에서 협회 접속이 되는지는 확인 전입니다.
+- 자동 갱신: 운영자 PC의 Windows 작업 스케줄러가 평일 18:23에 `scripts/run_local.ps1`(수집 → commit → push)을 실행합니다. 기록은 `.cache/run_local.log`. `.github/workflows/collect.yml`은 수동 실행만 남겼습니다(GitHub 러너에서는 협회 접속이 실패했습니다).
 
 ## 점검
 

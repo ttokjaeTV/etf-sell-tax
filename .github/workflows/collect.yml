@@ -1,8 +1,6 @@
 name: 과표기준가 매일 갱신
 
 on:
-  schedule:
-    - cron: "23 1,9 * * 1-5" # 한국시간 10:23, 18:23
   workflow_dispatch:
 
 permissions:
