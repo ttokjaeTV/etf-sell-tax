@@ -735,7 +735,7 @@
       <div id="manual-dists" style="margin-top:14px"></div>
       <div class="btn-row"><button type="button" class="btn sub" id="add-dist">분배 직접 추가</button></div>
       <div class="note">
-        "실제 과세된 주당 금액"(표 맨 오른쪽 칸)은 공시된 과세표준액으로 채워 둡니다. 증권사 거래내역의 분배금 과세금액을 수량으로 나눈 값이 다르면 고쳐 주세요. 덜 과세된 만큼 매수 과표가 낮아져 팔 때 반영됩니다.
+        "실제 과세된 주당 금액"(표 맨 오른쪽 칸)은 비워 두면 배당락 직전 과표와 내 평균 매수 과표의 차이로 추정합니다(공시된 과세표준액이 한도). 증권사 거래내역의 분배금 과세금액을 수량으로 나눈 값을 넣으면 그 값을 씁니다. 덜 과세된 만큼 매수 과표가 낮아져 팔 때 반영됩니다.
       </div>
     </div>
 
@@ -795,7 +795,7 @@
 
 <script>
 /* ENGINE START */
-// trades: {n, type:'buy'|'sell', date, qty, price, base, fee}  dists: {date, amount|null, declared, taxed}
+// trades: {n, type:'buy'|'sell', date, qty, price, base, fee}  dists: {date, amount|null, declared, taxed|null(추정), prevBase|null(배당락 직전 과표)}
 // 금액은 원, 과표·분배는 주당. 근거: 소득세법 시행규칙 제13조(이동평균, 같은 날 매도 합산, 분배 후 과표 조정)
 function calcEtfTax(trades, dists) {
   const errors = [], dateOk = d => /^20\d\d-\d\d-\d\d$/.test(d || '');
@@ -812,7 +812,7 @@ function calcEtfTax(trades, dists) {
     if (!dateOk(d.date)) { errors.push('직접 추가한 분배: 배당락일을 넣어 주세요.'); continue; }
     if (seen.has(d.date)) errors.push(`분배 ${d.date}: 같은 배당락일이 두 번 들어 있습니다.`);
     seen.add(d.date);
-    if (!(d.declared >= 0) || !(d.taxed >= 0)) errors.push(`분배 ${d.date}: 과세 금액은 0 이상으로 넣어 주세요.`);
+    if (!(d.declared >= 0) || (d.taxed !== null && !(d.taxed >= 0))) errors.push(`분배 ${d.date}: 과세 금액은 0 이상으로 넣어 주세요.`);
     if (d.amount != null && d.taxed > d.amount) errors.push(`분배 ${d.date}: 실제 과세된 금액이 분배금보다 큽니다.`);
   }
   if (errors.length) return { errors };
@@ -825,9 +825,11 @@ function calcEtfTax(trades, dists) {
   for (const e of events) {
     if (e.type === 'dist') {
       if (!qty) continue;
-      avgBase -= e.declared - e.taxed;   // 공시 과세표준액 중 내게 과세되지 않은 만큼 매수 과표를 내린다
+      // 추정: 직전 과표에서 내 평균 과표를 뺀 이익만큼, 공시 과세표준액까지 과세. 직전 과표를 모르면 공시값 전부 과세로 본다
+      const taxed = e.taxed ?? (e.prevBase == null ? e.declared : Math.min(e.declared, Math.max(0, e.prevBase - avgBase)));
+      avgBase -= e.declared - taxed;   // 공시 과세표준액 중 내게 과세되지 않은 만큼 매수 과표를 내린다
       hasDist = true;
-      applied.push({ ...e, qty });
+      applied.push({ ...e, qty, taxed, assumed: e.taxed === null && e.prevBase == null });
     } else if (e.type === 'buy') {
       if (!qty) hasDist = false;
       avgPrice = (avgPrice * qty + e.price * e.qty) / (qty + e.qty);
@@ -965,7 +967,7 @@ function addManualDist() {
   row.innerHTML = `<div class="row-grid dist-grid">
     ${field(id, 'date', '배당락일', 'type="date" min="2002-01-01"')}
     ${field(id, 'declared', '주당 과세표준액(원)', NUM)}
-    ${field(id, 'taxed', '실제 과세된 주당 금액', NUM + ' placeholder="비우면 왼쪽과 같음"')}
+    ${field(id, 'taxed', '실제 과세된 주당 금액', NUM + ' placeholder="비우면 추정"')}
     <button type="button" class="btn-icon" aria-label="이 분배 삭제">삭제</button></div>`;
   row.addEventListener('input', update);
   row.querySelector('.btn-icon').addEventListener('click', () => { row.remove(); update(); });
@@ -978,13 +980,17 @@ function readTrades() {
     qty: num(r.q('qty')), price: num(r.q('price')), base: num(r.q('base')), fee: r.q('type').value === 'sell' ? num(r.q('fee')) : 0
   })).filter(t => t.date || !isNaN(t.qty) || !isNaN(t.price) || !isNaN(t.base));
 }
+const optNum = el => el.value.trim() === '' ? null : num(el);
+// 배당락일 직전 영업일 과표. 수집 범위 밖이면 null
+const prevBaseOf = date => baseData && date > baseData.first && date <= baseData.last
+  ? baseData.base[Object.keys(baseData.base).filter(d => d < date).sort().at(-1)] : null;
 function readManualDists() {
   return [...document.querySelectorAll('#manual-dists .row-box')].map(r => {
-    const g = k => r.querySelector(`[data-k="${k}"]`), declared = num(g('declared'));
-    return { date: g('date').value, amount: null, declared, taxed: g('taxed').value.trim() === '' ? declared : num(g('taxed')) };
+    const g = k => r.querySelector(`[data-k="${k}"]`), date = g('date').value;
+    return { date, amount: null, declared: num(g('declared')), taxed: optNum(g('taxed')), prevBase: prevBaseOf(date) };
   });
 }
-const autoDists = () => (etf && taxBase && taxBase[etf[0]] || []).map(([d, amount, declared]) => ({ date: d.replace(/\//g, '-'), amount, declared, taxed: declared }));
+const autoDists = () => (etf && taxBase && taxBase[etf[0]] || []).map(([d, amount, declared]) => ({ date: d.replace(/\//g, '-'), amount, declared }));
 
 // 보유 중이던 배당락일만 표로 보여 준다. 목록이 바뀔 때만 다시 그려 입력 중인 칸을 지킨다
 function renderDists(trades) {
@@ -994,7 +1000,7 @@ function renderDists(trades) {
   if (key !== distKey) {
     const kept = {};
     document.querySelectorAll('#dist-body input').forEach(i => { kept[i.dataset.date] = i.value; });
-    $('dist-body').innerHTML = held.map(d => `<tr><td>${esc(d.date)}</td><td>${d.qty.toLocaleString()}주</td><td>${dec(d.amount)}</td><td>${dec(d.declared)}</td><td><input ${NUM} data-date="${esc(d.date)}" value="${esc(kept[d.date] ?? d.declared)}" aria-label="${esc(d.date)} 실제 과세된 주당 금액"></td></tr>`).join('');
+    $('dist-body').innerHTML = held.map(d => `<tr><td>${esc(d.date)}</td><td>${d.qty.toLocaleString()}주</td><td>${dec(d.amount)}</td><td>${dec(d.declared)}</td><td><input ${NUM} data-date="${esc(d.date)}" value="${esc(kept[d.date] ?? '')}" aria-label="${esc(d.date)} 실제 과세된 주당 금액"></td></tr>`).join('');
     distKey = key;
   }
   $('dist-wrap').hidden = !held.length;
@@ -1004,8 +1010,8 @@ function renderDists(trades) {
   $('dist-status').textContent = !moves.length ? '거래 내역을 넣으면 보유 중 분배 이력을 찾아 줍니다.'
     : unknown || (held.length ? `보유 중 분배 ${held.length}건 · 분배 이력 ${taxBaseAsOf} 기준` : `보유 중 분배가 없습니다. 분배 이력 ${taxBaseAsOf} 기준`);
   const byDate = {};
-  document.querySelectorAll('#dist-body input').forEach(i => { byDate[i.dataset.date] = num(i); });
-  return { dists: held.map(d => ({ ...d, taxed: byDate[d.date] })), unknown };
+  document.querySelectorAll('#dist-body input').forEach(i => { byDate[i.dataset.date] = optNum(i); });
+  return { dists: held.map(d => ({ ...d, taxed: byDate[d.date], prevBase: prevBaseOf(d.date) })), unknown };
 }
 
 function update() {
@@ -1024,6 +1030,11 @@ function update() {
   renderInsight(ok ? r : null);
   if (!ok) return;
 
+  document.querySelectorAll('#dist-body input').forEach(i => {
+    const d = r.applied.find(a => a.date === i.dataset.date);
+    i.placeholder = d ? `추정 ${dec(d.taxed)}` : '';
+  });
+  const assumed = r.applied.some(d => d.assumed);
   const adjusted = r.applied.some(d => d.declared !== d.taxed), sold = r.sells.length > 0;
   $('r-base').textContent = dec(r.avgBase);
   $('r-base-sub').textContent = adjusted ? '분배 조정 반영' : '이동평균';
@@ -1036,7 +1047,8 @@ function update() {
   $('r-warn').hidden = !(r.applied.length || unknown);
   $('r-warn').textContent = unknown
     ? unknown + ' 분배가 있었다면 결과가 달라지니 참고용으로만 보고 증권사에서 확인해 주세요.'
-    : '보유 중 분배가 있어 참고용입니다. 분배금에 실제로 과세된 금액에 따라 매수 과표와 세금이 달라집니다. 증권사에서 확인해 주세요.';
+    : '보유 중 분배가 있어 참고용입니다. 분배금에 실제로 과세된 금액에 따라 매수 과표와 세금이 달라집니다. 증권사에서 확인해 주세요.'
+      + (assumed ? ' 배당락 직전 과표가 없는 분배는 공시된 과세표준액이 모두 과세된 것으로 봤습니다.' : '');
   $('sell-wrap').hidden = !sold;
   $('sell-body').innerHTML = r.sells.map(s => `<tr><td>${esc(s.date)}</td><td>${s.qty.toLocaleString()}주</td><td>${dec(s.avgBase)}</td><td>${signed(s.realGain)}</td><td>${signed(s.baseGain)}</td><td>${s.applied === 'real' ? '실제 차익' : '과표 증가분'}</td><td>${won(s.fee)}</td><td>${won(s.income)}</td><td>${won(s.national)}</td><td>${won(s.local)}</td><td>${won(s.tax)}</td></tr>`).join('');
 }
