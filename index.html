@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://ttokjaetv.github.io/textsize-v1.js"></script>
+<title>국내상장 ETF 매도세금 계산기 · 똑재TV</title>
+<meta name="description" content="국내상장 ETF를 나눠 샀을 때 내 평균 매수 과표기준가와 매도할 때 낼 배당소득세를 계산합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root {
+    --bg: #F5EFE6;
+    --bg-alt: #EFE7DA;
+    --ink: #1A1A1A;
+    --ink-soft: #4A4A4A;
+    --ink-mute: #8B8276;
+    --accent: #D9542B;
+    --accent-soft: #F4D5C4;
+    --border: #E5DCC8;
+    --white: #FBF7F0;
+    --brown: #8B6F47;
+    --beige-gold: #C4A57B;
+    --dark-warm: #3A2F26;        /* 크림과 어울리는 따뜻한 다크 브라운 */
+    --dark-warm-soft: #5A4A3D;   /* 다크 브라운 보조 */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 32px 24px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  /* 헤더 */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 48px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--dark-warm);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--white);
+    font-weight: 900; font-size: 18px;
+  }
+  .logo-name { font-size: 16px; font-weight: 900; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 10px; color: var(--ink-mute); font-weight: 700; letter-spacing: 1px; }
+
+  /* 히어로 */
+  .hero { text-align: center; margin-bottom: 56px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--white);
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 28px;
+  }
+  .tag .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+  .hero-title {
+    font-size: 64px; font-weight: 900;
+    letter-spacing: -2.5px; line-height: 1.05;
+    margin-bottom: 24px;
+  }
+  .underline-mark {
+    background: linear-gradient(transparent 60%, var(--accent-soft) 60%);
+    padding: 0 4px;
+  }
+  .hero-desc {
+    font-size: 17px; color: var(--ink-soft);
+    line-height: 1.7; font-weight: 500;
+    max-width: 600px; margin: 0 auto;
+  }
+
+  /* 카드 */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 32px;
+  }
+
+  .step-label {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 24px;
+  }
+  .step-line { width: 28px; height: 2px; background: var(--accent); }
+  .step-text {
+    font-size: 12px; font-weight: 800;
+    letter-spacing: 1.5px; color: var(--accent);
+  }
+
+  .label {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 1px; color: var(--ink-mute);
+    text-transform: uppercase;
+    margin-bottom: 6px; display: block;
+  }
+
+  input, select {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: inherit; font-size: 15px;
+    color: var(--ink); font-weight: 600;
+    transition: all 0.15s ease;
+    width: 100%;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  select { font-size: 14px; cursor: pointer; }
+  select optgroup {
+    font-weight: 800;
+    color: var(--accent);
+    font-size: 13px;
+    background: var(--bg-alt);
+  }
+  select option {
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--white);
+    padding: 6px;
+  }
+
+  .input-hint {
+    font-size: 12px; color: var(--ink-mute);
+    margin-top: 6px; font-weight: 600;
+  }
+
+  /* 버튼 */
+  .btn {
+    background: var(--dark-warm);
+    color: var(--white);
+    border: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn:hover { background: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-icon {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+    color: var(--ink-mute);
+    transition: all 0.15s ease;
+  }
+  .btn-icon:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-icon:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* 결과 카드 */
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  /* 카드 그룹 라벨 */
+  .card-group-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .card-group-tag {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .card-group-desc {
+    font-size: 13px;
+    color: var(--ink-mute);
+    font-weight: 600;
+  }
+  .stat-card.accent {
+    background: var(--dark-warm);
+    color: var(--white);
+    border-color: var(--dark-warm);
+  }
+  .stat-card.accent .stat-label { color: var(--accent-soft); }
+  .stat-card.accent-green {
+    background: #4A5A4A !important;
+    color: var(--white);
+    border-color: #4A5A4A !important;
+  }
+  .stat-card.accent-green .stat-label { color: #B8C4B8 !important; }
+  .stat-card.accent-green .stat-value { color: var(--white) !important; }
+  .stat-card.accent-green .stat-sub { color: #B8C4B8 !important; }
+  .stat-label {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 1px; color: var(--ink-mute);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-size: 28px; font-weight: 900;
+    letter-spacing: -1px; line-height: 1.1;
+  }
+  .stat-sub {
+    font-size: 13px; color: var(--ink-mute);
+    margin-top: 6px; font-weight: 500;
+  }
+  .stat-card.accent .stat-sub { color: var(--accent-soft); }
+
+  /* 데이터 테이블 - 줄바뀜 방지가 핵심 */
+  .table-wrap {
+    overflow-x: auto;
+    margin-top: 16px;
+    border-radius: 12px;
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 1100px; /* 가로 스크롤되어도 줄바뀜 방지 */
+  }
+  .data-table th {
+    background: var(--bg-alt);
+    padding: 12px 10px;
+    text-align: right;
+    font-weight: 700;
+    color: var(--ink-soft);
+    font-size: 11px;
+    letter-spacing: 0.3px;
+    border-bottom: 1.5px solid var(--border);
+    white-space: nowrap;
+  }
+  .data-table th:first-child { text-align: center; }
+  .data-table th.group-reinvest {
+    background: var(--accent-soft);
+    color: var(--accent);
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .data-table th.group-no-reinvest {
+    background: #E8DFC9;
+    color: var(--brown);
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .data-table td {
+    padding: 11px 10px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap; /* 핵심: 셀 내 텍스트 줄바뀜 금지 */
+  }
+  .data-table td:first-child {
+    text-align: center;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .data-table td.col-reinvest { color: var(--accent); }
+  .data-table td.col-reinvest-emph { color: var(--accent); font-weight: 800; }
+  .data-table td.col-no-reinvest { color: var(--brown); }
+  .data-table td.col-no-reinvest-emph { color: var(--brown); font-weight: 700; }
+  .data-table td.col-gap { color: var(--accent); font-weight: 800; }
+  .data-table tbody tr:hover { background: var(--bg-alt); }
+  .data-table tbody tr:last-child td { border-bottom: none; }
+  .data-table .highlight-row { background: var(--accent-soft); }
+  .data-table .highlight-row td { font-weight: 800; }
+
+  /* 인사이트 박스 */
+  .insight-box {
+    background: var(--dark-warm);
+    color: var(--white);
+    border-radius: 20px;
+    padding: 36px;
+    margin-bottom: 24px;
+  }
+  .insight-label {
+    display: flex; align-items: center;
+    gap: 8px; margin-bottom: 16px;
+  }
+  .insight-label-text {
+    font-size: 12px; font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--accent-soft);
+  }
+  .insight-title {
+    font-size: 24px; font-weight: 900;
+    margin-bottom: 16px;
+    letter-spacing: -0.5px;
+    line-height: 1.3;
+  }
+  .insight-desc {
+    font-size: 15px; line-height: 1.7;
+    color: #D9D2C5; font-weight: 500;
+  }
+  .insight-desc strong { color: var(--white); }
+
+  /* CTA 박스 (insight-box 안의 추가 영역) */
+  .insight-cta {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .insight-cta-text {
+    font-size: 14px;
+    color: #D9D2C5;
+    font-weight: 600;
+    margin-right: 8px;
+  }
+  .cta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    letter-spacing: -0.2px;
+  }
+  .cta-link.primary {
+    background: var(--accent);
+    color: var(--white);
+  }
+  .cta-link.primary:hover {
+    background: #E66740;
+    transform: translateY(-1px);
+  }
+  .cta-link.secondary {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--white);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .cta-link.secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-1px);
+  }
+
+  /* 상단 CTA 배너 (히어로 아래) */
+  .top-cta {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 24px;
+    margin-bottom: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .top-cta-text {
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  .top-cta-text strong { color: var(--ink); font-weight: 800; }
+  .top-cta-links { display: flex; gap: 10px; flex-wrap: wrap; }
+  .top-cta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    color: var(--ink);
+  }
+  .top-cta-link:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .top-cta-link.primary {
+    background: var(--accent);
+    color: var(--white);
+    border-color: var(--accent);
+  }
+  .top-cta-link.primary:hover {
+    background: #E66740;
+    border-color: #E66740;
+    color: var(--white);
+  }
+
+  /* 네이버 N 마크 */
+  .naver-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    background: #03C75A;
+    color: #FFFFFF;
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    border-radius: 3px;
+    line-height: 1;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+
+  /* 푸터 */
+  footer {
+    text-align: center;
+    padding: 40px 0 20px;
+    color: var(--ink-mute);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* ============================================
+     모바일 전용 (768px 이하) - PC는 절대 영향 X
+     ============================================ */
+  @media (max-width: 768px) {
+    body {
+      padding: 16px 12px;
+    }
+    .container { padding: 0; }
+
+    /* 카드 패딩 축소 */
+    .card { 
+      padding: 18px 16px !important; 
+      margin-bottom: 20px !important;
+      border-radius: 16px !important;
+    }
+
+    /* 헤더 */
+    header { margin-bottom: 28px; }
+
+    /* 히어로 */
+    .hero { margin-bottom: 32px; }
+    .hero-title { 
+      font-size: 32px !important; 
+      letter-spacing: -1.2px !important;
+      line-height: 1.15 !important;
+    }
+    .hero-desc { font-size: 14px; line-height: 1.6; }
+    .hero-desc br { display: none; } /* 모바일은 자동 줄바꿈 */
+    .tag { font-size: 11px; padding: 5px 12px; margin-bottom: 20px; }
+
+    /* 상단 CTA - 세로 정렬 */
+    .top-cta {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .top-cta-text { font-size: 13px; line-height: 1.5; }
+    .top-cta-links { 
+      width: 100%; 
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .top-cta-link { 
+      justify-content: center; 
+      font-size: 12px; 
+      padding: 10px 8px;
+    }
+
+    /* 모든 그리드를 1열로 */
+    .grid-3, .grid-2 { 
+      grid-template-columns: 1fr !important; 
+      gap: 14px !important;
+    }
+    .grid-4 { 
+      grid-template-columns: 1fr 1fr !important; 
+      gap: 10px !important;
+    }
+
+    /* 종목 입력 - 컴팩트 모드 */
+    .holdings-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .holdings-header .btn {
+      align-self: flex-end;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    .holding-row { padding: 14px 12px; }
+    .holding-grid {
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+    }
+    /* 종목 선택은 전체 너비 차지 */
+    .holding-grid > div:first-child {
+      grid-column: 1 / -1;
+    }
+    /* 삭제 버튼은 별도 행 마지막에 */
+    .holding-grid > button {
+      grid-column: 1 / -1;
+      justify-self: end;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 입력 필드 사이즈 축소 */
+    input, select { 
+      padding: 9px 12px; 
+      font-size: 14px; 
+    }
+    .label { font-size: 10px; }
+
+    /* 결과 카드 */
+    .stat-card { padding: 16px !important; border-radius: 14px !important; }
+    .stat-label { font-size: 10px; }
+    .stat-value { font-size: 22px !important; letter-spacing: -0.5px !important; }
+    .stat-sub { font-size: 11px; }
+
+
+    /* Step label */
+    .step-label { margin-bottom: 18px; }
+    .step-text { font-size: 11px; }
+
+    /* 인사이트 박스 */
+    .insight-box { padding: 24px 18px; border-radius: 16px; }
+    .insight-title { font-size: 18px !important; line-height: 1.35; }
+    .insight-desc { font-size: 13px; line-height: 1.6; }
+    .insight-cta {
+      flex-direction: column;
+      align-items: stretch;
+      padding-top: 18px;
+      margin-top: 20px;
+      gap: 10px;
+    }
+    .insight-cta-text { font-size: 13px; margin-right: 0; margin-bottom: 4px; }
+    .cta-link {
+      justify-content: center;
+      font-size: 13px;
+      padding: 12px 16px;
+    }
+
+    /* 테이블 - 가로 스크롤 강제 */
+    .table-wrap { 
+      margin: 16px -16px 0;
+      padding: 0 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .data-table {
+      font-size: 11px;
+      min-width: 720px; /* 가로 스크롤 가능하게 */
+    }
+    .data-table th {
+      padding: 8px 6px;
+      font-size: 10px;
+    }
+    .data-table td {
+      padding: 8px 6px;
+    }
+
+    /* 비중 합계 */
+    .holdings-summary { font-size: 12px; }
+
+    /* 푸터 */
+    footer { padding: 24px 0 16px; font-size: 11px; }
+  }
+
+  /* 더 작은 모바일 (375px 이하) */
+  @media (max-width: 380px) {
+    .hero-title { font-size: 28px !important; }
+    .grid-4 { 
+      grid-template-columns: 1fr !important; 
+    }
+    .top-cta-links { grid-template-columns: 1fr !important; }
+  }
+
+  .hub-back { display: inline-block; font-size: 13px; color: var(--ink-mute); font-weight: 600; text-decoration: none; margin-bottom: 12px; }
+  .hub-back:hover { color: var(--accent); }
+
+  /* 이 계산기 전용 */
+  [hidden] { display: none !important; }
+  .label { text-transform: none; letter-spacing: 0; font-size: 12px; }
+  .row-box { background: var(--bg-alt); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .row-grid { display: grid; grid-template-columns: 100px 1.2fr 0.8fr 1fr 1.2fr 1fr auto; gap: 12px; align-items: start; }
+  .dist-grid { grid-template-columns: 1fr 1fr 1fr auto; }
+  .row-grid > div { min-width: 0; }
+  .row-grid .btn-icon { margin-top: 20px; font-size: 13px; font-weight: 700; font-family: inherit; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .btn.sub { background: var(--white); color: var(--ink-soft); border: 1.5px solid var(--border); }
+  .btn.sub:hover { background: var(--white); color: var(--accent); border-color: var(--accent); }
+  .badge-src { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+  .badge-src.auto { background: #DDE5DA; color: #3D4D3D; }
+  .badge-src.manual { background: var(--accent-soft); color: #A33A1B; }
+  .note { border-left: 3px solid var(--beige-gold); background: var(--bg-alt); border-radius: 0 10px 10px 0; padding: 12px 14px; font-size: 13px; font-weight: 600; color: var(--ink-soft); line-height: 1.6; margin-top: 14px; }
+  .note.warn { border-left-color: var(--accent); }
+  .note ul { padding-left: 18px; }
+  .note.err { border-left-color: var(--accent); color: #A33A1B; }
+  .up { color: #C0392B !important; } .down { color: #2E5E8A !important; }
+  .data-table { min-width: 860px; }
+  .data-table.dist { min-width: 480px; }
+  .data-table.dist input { max-width: 120px; margin-left: auto; text-align: right; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat-label { text-transform: none; letter-spacing: 0; font-size: 12px; }
+  details { margin-top: 16px; font-size: 14px; color: var(--ink-soft); font-weight: 600; line-height: 1.7; }
+  summary { cursor: pointer; font-weight: 800; color: var(--ink); }
+  details ol, details ul { padding-left: 20px; margin-top: 8px; }
+  footer { line-height: 1.7; }
+  @media (max-width: 768px) {
+    .row-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-grid .btn-icon { grid-column: 1 / -1; justify-self: end; margin-top: 0; }
+    .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .data-table { min-width: 760px; }
+    .data-table.dist { min-width: 420px; }
+    .label, .stat-label { font-size: 12px; }
+    .stat-sub { font-size: 12px; }
+  }
+  @media (max-width: 380px) { .stats { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <a href="https://ttokjaetv.github.io/" class="hub-back">← 똑재TV 계산기 모음</a>
+  <header>
+    <div class="logo">
+      <div class="logo-icon">똑</div>
+      <div>
+        <div class="logo-name">똑재TV</div>
+        <div class="logo-sub">ETF TAX CALCULATOR</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <span class="tag"><span class="dot"></span>일반 계좌 · 국내상장 ETF</span>
+    <h1 class="hero-title">나눠 산 ETF,<br><span class="underline-mark">내 과표기준가</span>는 얼마?</h1>
+    <p class="hero-desc">종목과 매수일을 넣으면 과표기준가를 채워 평균을 내고,<br>팔 때 낼 배당소득세까지 계산합니다.</p>
+  </div>
+
+  <div class="top-cta">
+    <div class="top-cta-text"><strong>ETF 세금과 계좌 활용</strong>, 똑재TV에서 더 쉽게 볼 수 있습니다.</div>
+    <div class="top-cta-links">
+      <a href="https://www.youtube.com/@ttok_jae" target="_blank" rel="noopener" class="top-cta-link primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        똑재TV 구독하기
+      </a>
+      <a href="https://cafe.naver.com/ttokjae" target="_blank" rel="noopener" class="top-cta-link"><span class="naver-mark">N</span>평생 ETF 투자 카페</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step-label"><div class="step-line"></div><div class="step-text">STEP 01 · 종목과 계좌</div></div>
+    <div class="grid-2">
+      <div>
+        <label class="label" for="etf">종목 이름 또는 종목코드</label>
+        <input id="etf" list="etf-list" autocomplete="off" placeholder="예: 458730">
+        <datalist id="etf-list"></datalist>
+        <div class="input-hint" id="etf-hint" aria-live="polite">종목 목록을 불러오는 중입니다.</div>
+      </div>
+      <div>
+        <label class="label" for="account" style="margin-top:12px">계좌</label>
+        <select id="account">
+          <option value="general">일반 계좌</option>
+          <option value="isa">중개형 ISA</option>
+          <option value="pension">연금저축·IRP</option>
+        </select>
+      </div>
+    </div>
+    <div id="samples" hidden>
+      <div class="input-hint" style="margin:14px 0 8px">과표기준가가 자동으로 채워지는 종목</div>
+      <div class="btn-row" id="sample-btns"></div>
+    </div>
+    <div class="note warn" id="excluded" hidden></div>
+  </div>
+
+  <div id="calc">
+    <div class="card">
+      <div class="step-label"><div class="step-line"></div><div class="step-text">STEP 02 · 사고판 내역</div></div>
+      <div id="trades"></div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="add-buy">매수 추가</button>
+        <button type="button" class="btn sub" id="add-sell">매도 추가</button>
+      </div>
+      <div class="note">
+        매도 내역이 없어도 내 평균 매수 과표를 볼 수 있습니다. 같은 계좌에서 산 내역을 처음부터 모두 넣어야 맞습니다.<br>
+        <strong>날짜 기준</strong>: 금융투자협회 공시의 기준일자가 거래일과 같은 값을 씁니다. 분배락이 반영되는 날을 보고 추정한 기준이라, 증권사가 실제로 쓰는 날짜와 하루 다를 수 있습니다. TIGER 홈페이지에서 찾는다면 매매일 바로 앞 영업일의 과표기준가가 같은 값입니다(다른 운용사는 확인하지 않았습니다).
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step-label"><div class="step-line"></div><div class="step-text">STEP 03 · 보유 중 받은 분배금</div></div>
+      <div id="dist-status" class="input-hint" aria-live="polite"></div>
+      <div class="table-wrap" id="dist-wrap" hidden>
+        <table class="data-table dist">
+          <thead><tr><th>배당락일</th><th>보유 수량</th><th>주당 분배금</th><th>주당 과세표준액</th><th>실제 과세된 주당 금액</th></tr></thead>
+          <tbody id="dist-body"></tbody>
+        </table>
+      </div>
+      <div id="manual-dists" style="margin-top:14px"></div>
+      <div class="btn-row"><button type="button" class="btn sub" id="add-dist">분배 직접 추가</button></div>
+      <div class="note">
+        "실제 과세된 주당 금액"(표 맨 오른쪽 칸)은 공시된 과세표준액으로 채워 둡니다. 증권사 거래내역의 분배금 과세금액을 수량으로 나눈 값이 다르면 고쳐 주세요. 덜 과세된 만큼 매수 과표가 낮아져 팔 때 반영됩니다.
+      </div>
+    </div>
+
+    <div class="card" aria-live="polite">
+      <div class="step-label"><div class="step-line"></div><div class="step-text">STEP 04 · 결과</div></div>
+      <div class="input-hint" id="empty">매수 내역을 한 줄 이상 넣으면 결과가 나옵니다.</div>
+      <div class="note err" id="errors" hidden></div>
+      <div id="result" hidden>
+        <div class="stats">
+          <div class="stat-card accent"><div class="stat-label">내 평균 매수 과표</div><div class="stat-value" id="r-base"></div><div class="stat-sub" id="r-base-sub"></div></div>
+          <div class="stat-card"><div class="stat-label">평균 단가(평단)</div><div class="stat-value" id="r-price"></div><div class="stat-sub" id="r-qty"></div></div>
+          <div class="stat-card"><div class="stat-label">과세 대상 금액</div><div class="stat-value" id="r-income"></div><div class="stat-sub">매도 건 합계</div></div>
+          <div class="stat-card"><div class="stat-label">예상 세금 <span id="r-ref"></span></div><div class="stat-value" id="r-tax"></div><div class="stat-sub">국세 14% + 지방세 1.4%</div></div>
+        </div>
+        <div class="note warn" id="r-warn" hidden></div>
+        <div class="table-wrap" id="sell-wrap">
+          <table class="data-table">
+            <thead><tr><th>매도일</th><th>수량</th><th>그때 평균 과표</th><th>실제 차익</th><th>과표 증가분</th><th>적용</th><th>수수료</th><th>과세 대상</th><th>국세</th><th>지방세</th><th>세금 합계</th></tr></thead>
+            <tbody id="sell-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <details>
+        <summary>어떻게 계산하나요?</summary>
+        <ul>
+          <li>과세 대상 = 실제 차익과 과표 증가분 중 작은 쪽 − 수수료. 0보다 작으면 세금이 없습니다.</li>
+          <li>나눠 샀으면 이동평균으로 평균 과표를 냅니다. 일부만 팔아도 남은 수량의 평균은 그대로입니다.</li>
+          <li>같은 날 판 것은 모두 합쳐 한 번에 계산합니다.</li>
+          <li>국세가 1,000원 미만이면 걷지 않습니다.</li>
+          <li>이 계산기의 가정: 같은 날은 분배 → 매수 → 매도 순서로 처리하고, 국세와 지방세는 각각 10원 미만을 버립니다. 분할·병합이 있었던 종목은 반영하지 않습니다.</li>
+          <li>근거: 소득세법 시행령 제26조의2, 시행규칙 제13조(2026-12-30 확인)</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="insight-box">
+      <div class="insight-label"><span class="insight-label-text">KEY INSIGHT</span></div>
+      <h3 class="insight-title" id="insight-title"></h3>
+      <p class="insight-desc" id="insight-desc"></p>
+      <div class="insight-cta">
+        <div class="insight-cta-text">ETF 세금, 헷갈리는 부분은 카페에서 함께 확인하세요.</div>
+        <a href="https://www.youtube.com/@ttok_jae" target="_blank" rel="noopener" class="cta-link primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          똑재TV 구독하기
+        </a>
+        <a href="https://cafe.naver.com/ttokjae" target="_blank" rel="noopener" class="cta-link secondary"><span class="naver-mark">N</span>평생 ETF 투자 카페</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    ※ 일반 계좌에서 배당소득세(보유기간 과세)를 내는 국내상장 ETF의 매도세금을 어림하는 도구입니다. 금융소득종합과세와 건강보험료는 반영하지 않았습니다.
+    실제 세금은 증권사 원천징수 내역이 기준입니다. 특정 상품의 매수·매도 권유가 아닙니다.<br>
+    <span id="asof"></span>
+  </footer>
+</div>
+
+<script>
+/* ENGINE START */
+// trades: {n, type:'buy'|'sell', date, qty, price, base, fee}  dists: {date, amount|null, declared, taxed}
+// 금액은 원, 과표·분배는 주당. 근거: 소득세법 시행규칙 제13조(이동평균, 같은 날 매도 합산, 분배 후 과표 조정)
+function calcEtfTax(trades, dists) {
+  const errors = [], dateOk = d => /^20\d\d-\d\d-\d\d$/.test(d || '');
+  for (const t of trades) {
+    const at = `거래 ${t.n}번째 줄: `;
+    if (!dateOk(t.date)) errors.push(at + '날짜를 넣어 주세요.');
+    if (!Number.isInteger(t.qty) || t.qty <= 0) errors.push(at + '수량은 1 이상의 정수로 넣어 주세요.');
+    if (!(t.price > 0)) errors.push(at + '단가를 0보다 크게 넣어 주세요.');
+    if (!(t.base > 0)) errors.push(at + '과표기준가를 0보다 크게 넣어 주세요.');
+    if (t.type === 'sell' && !(t.fee >= 0)) errors.push(at + '수수료는 0 이상으로 넣어 주세요.');
+  }
+  const seen = new Set();
+  for (const d of dists) {
+    if (!dateOk(d.date)) { errors.push('직접 추가한 분배: 배당락일을 넣어 주세요.'); continue; }
+    if (seen.has(d.date)) errors.push(`분배 ${d.date}: 같은 배당락일이 두 번 들어 있습니다.`);
+    seen.add(d.date);
+    if (!(d.declared >= 0) || !(d.taxed >= 0)) errors.push(`분배 ${d.date}: 과세 금액은 0 이상으로 넣어 주세요.`);
+    if (d.amount != null && d.taxed > d.amount) errors.push(`분배 ${d.date}: 실제 과세된 금액이 분배금보다 큽니다.`);
+  }
+  if (errors.length) return { errors };
+
+  const ORDER = { dist: 0, buy: 1, sell: 2 };
+  const events = [...dists.map(d => ({ ...d, type: 'dist' })), ...trades]
+    .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : ORDER[a.type] - ORDER[b.type]);
+  let qty = 0, avgPrice = 0, avgBase = 0, hasDist = false;
+  const sells = [], applied = [];
+  for (const e of events) {
+    if (e.type === 'dist') {
+      if (!qty) continue;
+      avgBase -= e.declared - e.taxed;   // 공시 과세표준액 중 내게 과세되지 않은 만큼 매수 과표를 내린다
+      hasDist = true;
+      applied.push({ ...e, qty });
+    } else if (e.type === 'buy') {
+      if (!qty) hasDist = false;
+      avgPrice = (avgPrice * qty + e.price * e.qty) / (qty + e.qty);
+      avgBase = (avgBase * qty + e.base * e.qty) / (qty + e.qty);
+      qty += e.qty;
+    } else {
+      if (e.qty > qty) return { errors: [`거래 ${e.n}번째 줄: ${e.date}에 가진 수량(${qty}주)보다 많이 팔았습니다.`] };
+      let s = sells[sells.length - 1];
+      if (!s || s.date !== e.date) sells.push(s = { date: e.date, qty: 0, avgBase, realGain: 0, baseGain: 0, fee: 0, hasDist });
+      s.qty += e.qty;
+      s.realGain += (e.price - avgPrice) * e.qty;
+      s.baseGain += (e.base - avgBase) * e.qty;
+      s.fee += e.fee;
+      qty -= e.qty;
+    }
+  }
+  for (const s of sells) {
+    s.applied = s.realGain < s.baseGain ? 'real' : 'base';
+    s.income = Math.max(0, Math.floor(Math.min(s.realGain, s.baseGain) - s.fee + 1e-6));
+    s.national = Math.floor(s.income * 14 / 1000) * 10;
+    if (s.national < 1000) s.national = 0;
+    s.local = Math.floor(s.national / 100) * 10;
+    s.tax = s.national + s.local;
+  }
+  const sum = k => sells.reduce((a, s) => a + s[k], 0);
+  return { errors, qty, avgPrice, avgBase, hasDist, sells, applied, income: sum('income'), tax: sum('tax') };
+}
+/* ENGINE END */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = v => Math.round(v).toLocaleString('ko-KR') + '원';
+const dec = v => v.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num = el => el.value.trim() === '' ? NaN : Number(el.value);
+const signed = v => `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${won(v)}</span>`;
+
+let etfs = [], etf = null, baseData = null, taxBase = null, taxBaseAsOf = '', loadSeq = 0, uid = 0, distKey = '';
+
+async function getJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  return r.json();
+}
+
+const EXCLUDE = {
+  '비과세': '국내주식형 ETF는 매매차익에 배당소득세를 매기지 않습니다. 과표기준가로 매도세금을 계산할 필요가 없어 이 계산기 대상이 아닙니다. 분배금에는 세금이 있을 수 있습니다.',
+  '비과세(분리과세부동산ETF)': '매매차익이 비과세로 분류된 부동산 ETF라 이 계산기 대상이 아닙니다.',
+  '배당소득세(분리과세부동산ETF)': '분리과세 부동산 ETF는 세금 규칙이 따로 있어 이 계산기로 계산하지 않습니다.'
+};
+function excludedReason() {
+  if ($('account').value === 'isa') return '중개형 ISA는 팔 때마다 세금을 떼지 않고 해지할 때 계좌 전체 손익을 합쳐 계산합니다. 과표기준가로 매도세금을 계산하지 않습니다.';
+  if ($('account').value === 'pension') return '연금저축·IRP는 과세이연 계좌라 팔 때 세금을 떼지 않습니다. 과표기준가로 매도세금을 계산하지 않습니다.';
+  return etf && EXCLUDE[etf[2]] || '';
+}
+
+function findEtf(text) {
+  const t = text.trim(), m = t.match(/\(([0-9A-Z]{6})\)$/i), code = (m ? m[1] : t).toUpperCase();
+  return etfs.find(e => e[0] === code) || etfs.find(e => e[1] === t) || null;
+}
+
+async function selectEtf() {
+  const next = findEtf($('etf').value);
+  if (next === etf && next) return;
+  const seq = ++loadSeq, had = etf;
+  etf = next; baseData = null;
+  if (had) { // 다른 종목의 과표·분배가 남지 않게 비운다
+    document.querySelectorAll('#trades .row-box').forEach(r => setBase(r, '', ''));
+    $('manual-dists').innerHTML = '';
+    $('dist-body').innerHTML = ''; distKey = '';
+  }
+  if (etf && etf[4]) {
+    $('etf-hint').textContent = '과표기준가를 불러오는 중입니다.';
+    let d = null;
+    try { d = await getJson(`data/${etf[0]}.json`); } catch (e) { console.warn(e.message); }
+    if (seq !== loadSeq) return;
+    baseData = d;
+  }
+  const typed = $('etf').value.trim();
+  $('etf-hint').textContent = !etf ? (typed ? '목록에 없는 종목입니다. 과표기준가를 직접 넣으면 계산할 수 있습니다.' : '과세 종목인지 자동으로 확인합니다.')
+    : baseData ? `${etf[1]} · 과표기준가 자동 채움 ${baseData.first} ~ ${baseData.last}`
+    : etf[4] ? `${etf[1]} · 과표기준가를 불러오지 못했습니다. 직접 넣어 주세요.`
+    : `${etf[1]} · 자동 과표기준가가 아직 없습니다. 직접 넣어 주세요.`;
+  document.querySelectorAll('#trades .row-box').forEach(r => { if (!r.q('base').value) fillBase(r); else hintBase(r); });
+  update();
+}
+
+function field(id, name, label, attrs, extra = '') {
+  return `<div data-f="${name}"><label class="label" for="${id}-${name}">${label}</label><input id="${id}-${name}" data-k="${name}" ${attrs}>${extra}</div>`;
+}
+const NUM = 'type="number" inputmode="decimal" step="any" min="0"';
+
+function addTrade(type) {
+  const id = 't' + (++uid), row = document.createElement('div');
+  row.className = 'row-box';
+  row.innerHTML = `<div class="row-grid">
+    <div><label class="label" for="${id}-type">구분</label><select id="${id}-type" data-k="type"><option value="buy">매수</option><option value="sell">매도</option></select></div>
+    ${field(id, 'date', '거래일', 'type="date" min="2002-01-01"')}
+    ${field(id, 'qty', '수량(주)', 'type="number" inputmode="numeric" step="1" min="1"')}
+    ${field(id, 'price', '단가(원)', NUM)}
+    ${field(id, 'base', '과표기준가<span class="badge-src" hidden></span>', NUM, '<div class="input-hint" data-hint></div>')}
+    ${field(id, 'fee', '수수료 합계(원)', NUM + ' value="0"', '<div class="input-hint">살 때와 팔 때</div>')}
+    <button type="button" class="btn-icon" aria-label="이 거래 삭제">삭제</button></div>`;
+  row.q = k => row.querySelector(`[data-k="${k}"]`);
+  const setType = () => { row.querySelector('[data-f="fee"]').style.visibility = row.q('type').value === 'sell' ? '' : 'hidden'; };
+  row.q('type').value = type; setType();
+  row.q('type').addEventListener('change', () => { setType(); update(); });
+  row.q('date').addEventListener('change', () => { fillBase(row); update(); });
+  row.q('base').addEventListener('input', () => { setBase(row, row.q('base').value, row.q('base').value ? 'manual' : ''); });
+  row.addEventListener('input', update);
+  row.querySelector('.btn-icon').addEventListener('click', () => { row.remove(); update(); });
+  $('trades').appendChild(row);
+}
+
+function setBase(row, value, src) {
+  if (row.q('base').value !== String(value)) row.q('base').value = value;
+  row.dataset.src = src;
+  const b = row.querySelector('.badge-src');
+  b.hidden = !src; b.className = 'badge-src ' + src; b.textContent = src === 'auto' ? '자동' : '직접';
+  hintBase(row);
+}
+function hintBase(row) {
+  const d = row.q('date').value, src = row.dataset.src;
+  row.querySelector('[data-hint]').textContent = src === 'auto' ? `협회 ${d} 기준` : src === 'manual' || !d ? ''
+    : baseData && d >= baseData.first && d <= baseData.last ? '이 날짜 값이 없습니다. 휴장일이 아닌지 확인해 주세요.' : '자동 값이 없습니다. 직접 넣어 주세요.';
+}
+// 날짜가 바뀌면 그 날짜 값으로 채우고, 없으면 다른 날짜 값이 남지 않게 비운다
+function fillBase(row) {
+  const v = baseData && baseData.base[row.q('date').value];
+  setBase(row, v || '', v ? 'auto' : '');
+}
+
+function addManualDist() {
+  const id = 'd' + (++uid), row = document.createElement('div');
+  row.className = 'row-box';
+  row.innerHTML = `<div class="row-grid dist-grid">
+    ${field(id, 'date', '배당락일', 'type="date" min="2002-01-01"')}
+    ${field(id, 'declared', '주당 과세표준액(원)', NUM)}
+    ${field(id, 'taxed', '실제 과세된 주당 금액', NUM + ' placeholder="비우면 왼쪽과 같음"')}
+    <button type="button" class="btn-icon" aria-label="이 분배 삭제">삭제</button></div>`;
+  row.addEventListener('input', update);
+  row.querySelector('.btn-icon').addEventListener('click', () => { row.remove(); update(); });
+  $('manual-dists').appendChild(row);
+}
+
+function readTrades() {
+  return [...document.querySelectorAll('#trades .row-box')].map((r, i) => ({
+    n: i + 1, type: r.q('type').value, date: r.q('date').value,
+    qty: num(r.q('qty')), price: num(r.q('price')), base: num(r.q('base')), fee: r.q('type').value === 'sell' ? num(r.q('fee')) : 0
+  })).filter(t => t.date || !isNaN(t.qty) || !isNaN(t.price) || !isNaN(t.base));
+}
+function readManualDists() {
+  return [...document.querySelectorAll('#manual-dists .row-box')].map(r => {
+    const g = k => r.querySelector(`[data-k="${k}"]`), declared = num(g('declared'));
+    return { date: g('date').value, amount: null, declared, taxed: g('taxed').value.trim() === '' ? declared : num(g('taxed')) };
+  });
+}
+const autoDists = () => (etf && taxBase && taxBase[etf[0]] || []).map(([d, amount, declared]) => ({ date: d.replace(/\//g, '-'), amount, declared, taxed: declared }));
+
+// 보유 중이던 배당락일만 표로 보여 준다. 목록이 바뀔 때만 다시 그려 입력 중인 칸을 지킨다
+function renderDists(trades) {
+  const moves = trades.filter(t => t.date && t.qty > 0);
+  const held = autoDists().map(d => ({ ...d, qty: moves.reduce((a, t) => t.date < d.date ? a + (t.type === 'buy' ? t.qty : -t.qty) : a, 0) })).filter(d => d.qty > 0);
+  const key = (etf ? etf[0] : '') + held.map(d => d.date + ':' + d.qty).join();
+  if (key !== distKey) {
+    const kept = {};
+    document.querySelectorAll('#dist-body input').forEach(i => { kept[i.dataset.date] = i.value; });
+    $('dist-body').innerHTML = held.map(d => `<tr><td>${esc(d.date)}</td><td>${d.qty.toLocaleString()}주</td><td>${dec(d.amount)}</td><td>${dec(d.declared)}</td><td><input ${NUM} data-date="${esc(d.date)}" value="${esc(kept[d.date] ?? d.declared)}" aria-label="${esc(d.date)} 실제 과세된 주당 금액"></td></tr>`).join('');
+    distKey = key;
+  }
+  $('dist-wrap').hidden = !held.length;
+  const last = trades.reduce((a, t) => t.date > a ? t.date : a, '');
+  const unknown = !etf || !taxBase || !taxBase[etf[0]] ? '분배 이력을 확인하지 못했습니다. 보유 중 분배를 받았다면 아래에 직접 추가해 주세요.'
+    : last > taxBaseAsOf ? `분배 이력은 ${taxBaseAsOf}까지입니다. 그 뒤 분배는 직접 추가해 주세요.` : '';
+  $('dist-status').textContent = !moves.length ? '거래 내역을 넣으면 보유 중 분배 이력을 찾아 줍니다.'
+    : unknown || (held.length ? `보유 중 분배 ${held.length}건 · 분배 이력 ${taxBaseAsOf} 기준` : `보유 중 분배가 없습니다. 분배 이력 ${taxBaseAsOf} 기준`);
+  const byDate = {};
+  document.querySelectorAll('#dist-body input').forEach(i => { byDate[i.dataset.date] = num(i); });
+  return { dists: held.map(d => ({ ...d, taxed: byDate[d.date] })), unknown };
+}
+
+function update() {
+  const reason = excludedReason();
+  $('excluded').hidden = !reason; $('excluded').textContent = reason;
+  $('calc').hidden = !!reason;
+  if (reason) return;
+
+  const trades = readTrades(), { dists, unknown } = renderDists(trades);
+  const r = trades.length ? calcEtfTax(trades, [...dists, ...readManualDists()]) : null;
+  const ok = r && !r.errors.length;
+  $('empty').hidden = !!r;
+  $('errors').hidden = !r || ok;
+  $('result').hidden = !ok;
+  if (r && !ok) $('errors').innerHTML = '<ul>' + r.errors.map(e => `<li>${esc(e)}</li>`).join('') + '</ul>';
+  renderInsight(ok ? r : null);
+  if (!ok) return;
+
+  const adjusted = r.applied.some(d => d.declared !== d.taxed), sold = r.sells.length > 0;
+  $('r-base').textContent = dec(r.avgBase);
+  $('r-base-sub').textContent = adjusted ? '분배 조정 반영' : '이동평균';
+  $('r-price').textContent = won(r.avgPrice);
+  $('r-qty').textContent = r.qty ? `남은 수량 ${r.qty.toLocaleString()}주` : '모두 매도';
+  $('r-income').textContent = sold ? won(r.income) : '-';
+  $('r-tax').textContent = sold ? won(r.tax) : '-';
+  const ref = sold && (r.sells.some(s => s.hasDist) || !!unknown);
+  $('r-ref').textContent = ref ? '(참고용)' : '';
+  $('r-warn').hidden = !(r.applied.length || unknown);
+  $('r-warn').textContent = unknown
+    ? unknown + ' 분배가 있었다면 결과가 달라지니 참고용으로만 보고 증권사에서 확인해 주세요.'
+    : '보유 중 분배가 있어 참고용입니다. 분배금에 실제로 과세된 금액에 따라 매수 과표와 세금이 달라집니다. 증권사에서 확인해 주세요.';
+  $('sell-wrap').hidden = !sold;
+  $('sell-body').innerHTML = r.sells.map(s => `<tr><td>${esc(s.date)}</td><td>${s.qty.toLocaleString()}주</td><td>${dec(s.avgBase)}</td><td>${signed(s.realGain)}</td><td>${signed(s.baseGain)}</td><td>${s.applied === 'real' ? '실제 차익' : '과표 증가분'}</td><td>${won(s.fee)}</td><td>${won(s.income)}</td><td>${won(s.national)}</td><td>${won(s.local)}</td><td>${won(s.tax)}</td></tr>`).join('');
+}
+
+function renderInsight(r) {
+  let t = '세금은 내가 번 돈이 아니라 더 작은 쪽에 붙습니다', d = '실제 차익과 과표 증가분을 비교해 작은 금액에만 배당소득세를 매깁니다. 그래서 언제 얼마에 샀는지와 함께 그날의 과표기준가가 필요합니다.';
+  if (r && !r.sells.length) {
+    t = `지금 내 평균 매수 과표는 ${dec(r.avgBase)}입니다`;
+    d = '팔 때 과표기준가가 이 값보다 높아야 세금이 생깁니다. 매도를 추가하면 예상 세금까지 볼 수 있습니다.';
+  } else if (r) {
+    const s = r.sells[r.sells.length - 1];
+    if (s.realGain <= 0) { t = '손해 보고 팔면 매도세금은 없습니다'; d = '과표기준가가 올랐더라도 실제 차익이 없으면 과세 대상 금액은 0원입니다.'; }
+    else if (s.baseGain <= 0) { t = '차익이 있어도 과표가 오르지 않아 매도세금이 없습니다'; d = '주가는 올랐지만 과표기준가가 내 평균 매수 과표 이하라 과세 대상 금액은 0원입니다.'; }
+    else if (s.applied === 'base') { t = '실제 차익보다 작은 과표 증가분에 세금이 붙습니다'; d = `마지막 매도의 실제 차익은 ${won(s.realGain)}, 과표 증가분은 ${won(s.baseGain)}입니다.`; }
+    else { t = '과표 증가분보다 작은 실제 차익에 세금이 붙습니다'; d = `마지막 매도의 과표 증가분은 ${won(s.baseGain)}이지만 실제 차익 ${won(s.realGain)}까지만 과세 대상입니다.`; }
+  }
+  $('insight-title').textContent = t; $('insight-desc').textContent = d;
+}
+
+$('etf').addEventListener('change', selectEtf);
+$('account').addEventListener('change', update);
+$('dist-body').addEventListener('input', update);
+$('add-buy').addEventListener('click', () => { addTrade('buy'); update(); });
+$('add-sell').addEventListener('click', () => { addTrade('sell'); update(); });
+$('add-dist').addEventListener('click', () => { addManualDist(); update(); });
+
+addTrade('buy');
+update();
+(async () => {
+  const [idx, tb] = await Promise.allSettled([getJson('data/index.json'), getJson('/portfolio-sheet-data/data/etf_tax_base.json')]);
+  if (tb.status === 'fulfilled') { taxBase = tb.value.data; taxBaseAsOf = tb.value._meta.collected; }
+  if (idx.status === 'fulfilled') {
+    etfs = idx.value.etfs;
+    $('etf-list').innerHTML = etfs.map(e => `<option value="${esc(e[1])} (${esc(e[0])})"></option>`).join('');
+    const auto = etfs.filter(e => e[4]);
+    $('sample-btns').innerHTML = auto.map(e => `<button type="button" class="btn sub" data-code="${esc(e[0])}">${esc(e[1])}</button>`).join('');
+    $('samples').hidden = !auto.length;
+    $('sample-btns').addEventListener('click', ev => {
+      const c = ev.target.dataset.code; if (!c) return;
+      const e = etfs.find(x => x[0] === c); $('etf').value = `${e[1]} (${e[0]})`; selectEtf();
+    });
+    $('asof').textContent = `종목 분류 ${idx.value.asOf} 기준 · 과표기준가 출처: 금융투자협회 전자공시서비스`;
+    $('etf-hint').textContent = '과세 종목인지 자동으로 확인합니다.';
+    if ($('etf').value) selectEtf(); else update();
+  } else {
+    $('etf-hint').textContent = '종목 목록을 불러오지 못했습니다. 과표기준가를 직접 넣으면 계산할 수 있습니다.';
+    update();
+  }
+})();
+</script>
+</body>
+</html>
