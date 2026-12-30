@@ -23,4 +23,22 @@ assert C.link(etf, rows, {}) == {"A": "K1"}
 assert C.link(etf, rows, {"B": "K1"}) == {}  # 이미 다른 종목이 쓰는 펀드
 assert C.link(etf, {**rows, "K2": rows["K1"]}, {}) == {}  # 같은 이름이 둘이면 잇지 않는다
 assert C.link({"A": {**etf["A"], "listingDate": "2026/06/01"}}, rows, {}) == {}  # 설정일이 너무 앞섬
+
+
+def day(price, tax):
+    return {"K1": ["x", "20260102", price, tax]}
+
+
+before = day(19364.08, 19362.35)
+for price, tax, ok in ((19364.08, 1.0, False),        # 과표만 1.0
+                       (13186.54, 13184.93, True),    # 은선물처럼 같이 하락
+                       (21961.0, 23525.0, True),      # 기준가 +13% / 과표 +21%
+                       (25000.0, 13000.0, False),     # 방향이 반대
+                       (19400.0, 19400.0, True)):
+    got = C.jumps({"2026-02-02": before, "2026-02-03": day(price, tax)}, "K1", {})
+    assert (got == []) == ok, (price, tax, got)
+assert C.jumps({"2026-02-03": day(19364.08, 1.0)}, "K1", {"2026-02-03": 19362.35})  # 다시 받은 같은 날이 1.0
+assert C.jumps({"2026-02-03": day(19364.08, 1.0)}, "K1", {"2026-02-02": 19362.35})  # 직전 기준가를 모를 때
+assert C.jumps({"2026-02-03": day(13186.54, 13184.93)}, "K1", {"2026-02-03": 13184.93}) == []
+assert C.jumps({}, "K1", {"2026-02-02": 1.0}) == []
 print("OK")

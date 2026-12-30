@@ -883,10 +883,15 @@ const EXCLUDE = {
   '비과세(분리과세부동산ETF)': '매매차익이 비과세로 분류된 부동산 ETF라 이 계산기 대상이 아닙니다.',
   '배당소득세(분리과세부동산ETF)': '분리과세 부동산 ETF는 세금 규칙이 따로 있어 이 계산기로 계산하지 않습니다.'
 };
+// 계산하는 과세유형은 이 두 가지뿐. 모르는 유형도 막는다
+const ALLOW = ['배당소득세(보유기간과세)', '배당소득세(해외주식투자전용ETF)'];
+function typeReason() {
+  return !etf || ALLOW.includes(etf[2]) ? '' : EXCLUDE[etf[2]] || '계산할 수 있는 과세유형이 아니라 이 계산기 대상이 아닙니다.';
+}
 function excludedReason() {
   if ($('account').value === 'isa') return '중개형 ISA는 팔 때마다 세금을 떼지 않고 해지할 때 계좌 전체 손익을 합쳐 계산합니다. 과표기준가로 매도세금을 계산하지 않습니다.';
   if ($('account').value === 'pension') return '연금저축·IRP는 과세이연 계좌라 팔 때 세금을 떼지 않습니다. 과표기준가로 매도세금을 계산하지 않습니다.';
-  return etf && EXCLUDE[etf[2]] || '';
+  return typeReason();
 }
 
 function findEtf(text) {
@@ -913,6 +918,7 @@ async function selectEtf() {
   }
   const typed = $('etf').value.trim();
   $('etf-hint').textContent = !etf ? (typed ? '목록에 없는 종목입니다. 과표기준가를 직접 넣으면 계산할 수 있습니다.' : '과세 종목인지 자동으로 확인합니다.')
+    : typeReason() ? `${etf[1]} · 계산 대상이 아닙니다.`
     : baseData ? `${etf[1]} · 과표기준가 자동 채움 ${baseData.first} ~ ${baseData.last}`
     : etf[4] ? `${etf[1]} · 과표기준가를 불러오지 못했습니다. 직접 넣어 주세요.`
     : `${etf[1]} · 자동 과표기준가가 아직 없습니다. 직접 넣어 주세요.`;

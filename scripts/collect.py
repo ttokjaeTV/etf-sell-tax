@@ -130,10 +130,38 @@ def collect(start, end, today, use_cache):
     return days
 
 
+def jumps(days, fund, stored):
+    """과표기준가만 튄 값 [(날짜, 직전 날짜, 직전 과표, 새 과표)].
+    같은 날짜 저장값과 20% 넘게 다르거나, 20% 넘게 변했는데 기준가는 같은 방향으로 그 절반도 안 움직인 값."""
+    before = max((d for d in stored if days and d < min(days)), default=None)
+    prev = (before, 0, stored[before]) if before else None  # 저장값에는 기준가가 없다
+    bad = []
+    for d in sorted(days):
+        row = days[d].get(fund)
+        if not row or row[3] <= 0:
+            continue
+        price, tax = row[2], row[3]
+        if d in stored:
+            if abs(tax / stored[d] - 1) > 0.2:
+                bad.append((d, d, stored[d], tax))
+        elif prev:
+            moved = tax / prev[2] - 1
+            follow = price / prev[1] - 1 if prev[1] else 0
+            if abs(moved) > 0.2 and follow / moved < 0.5:
+                bad.append((d, prev[0], prev[2], tax))
+        prev = (d, price, tax)
+    return bad
+
+
 def main(args):
     master = load(MASTER)
     etfs = {e["ticker"]: e for e in master["etfs"]}
     targets = {t: e for t, e in etfs.items() if e["taxType"] in TARGET_TAX}
+    old = load(DATA / "index.json", {}).get("etfs", [])
+    for label, now, before in (("전체", len(etfs), len(old)),
+                               ("과세 대상", len(targets), sum(r[2] in TARGET_TAX for r in old))):
+        if now < before * 0.95:
+            sys.exit(f"중단: 마스터 {label} 종목 수가 {before} → {now}로 5% 넘게 줄었습니다. data/는 바꾸지 않았습니다.")
     book = load(DATA / "funds.json", {"funds": {}, "manual": [], "unlinked": {}})
     funds = book["funds"]
     series = {t: load(DATA / f"{t}.json", {}).get("base", {}) for t in targets}
@@ -154,6 +182,14 @@ def main(args):
     listed = [dt.datetime.strptime(targets[t]["listingDate"], "%Y/%m/%d").date() for t in new]
     if not args and listed and max(min(listed), SINCE) < start:
         days = {**collect(max(min(listed), SINCE), start - dt.timedelta(days=1), today, True), **days}
+
+    # 한 종목이라도 이상하면 아무 data 파일도 쓰기 전에 멈춘다
+    bad = [(t, *b) for t in targets for b in jumps(days, funds.get(t), series[t])]
+    if bad:
+        for d in {x for b in bad for x in b[1:3]}:  # 다음 실행에서 다시 받도록 캐시를 지운다
+            (CACHE / f"{d.replace('-', '')}.json").unlink(missing_ok=True)
+        sys.exit("중단: 과표기준가만 크게 바뀐 값이 있습니다. data/는 바꾸지 않았습니다.\n" + "\n".join(
+            f"{t} {d}: {was} → {got}" for t, d, _, was, got in bad[:10]))
 
     changed = 0
     for ticker, e in targets.items():
