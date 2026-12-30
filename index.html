@@ -704,7 +704,7 @@
       </div>
     </div>
     <div id="samples" hidden>
-      <div class="input-hint" style="margin:14px 0 8px">과표기준가가 자동으로 채워지는 종목</div>
+      <div class="input-hint" style="margin:14px 0 8px">예시 종목 (다른 종목은 위에서 이름·코드로 검색)</div>
       <div class="btn-row" id="sample-btns"></div>
     </div>
     <div class="note warn" id="excluded" hidden></div>
@@ -1087,7 +1087,7 @@ update();
   if (idx.status === 'fulfilled') {
     etfs = idx.value.etfs;
     $('etf-list').innerHTML = etfs.map(e => `<option value="${esc(e[1])} (${esc(e[0])})"></option>`).join('');
-    const auto = etfs.filter(e => e[4]);
+    const auto = etfs.filter(e => e[4] && ['458730', '498400', '475080'].includes(e[0])); // 전 종목은 검색으로, 버튼은 예시만
     $('sample-btns').innerHTML = auto.map(e => `<button type="button" class="btn sub" data-code="${esc(e[0])}">${esc(e[1])}</button>`).join('');
     $('samples').hidden = !auto.length;
     $('sample-btns').addEventListener('click', ev => {

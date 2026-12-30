@@ -1,1 +1,4 @@
 진행상황.md
+.cache/
+*.tmp
+__pycache__/
