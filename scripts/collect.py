@@ -62,7 +62,15 @@ def fetch_day(day):
         headers={"User-Agent": "Mozilla/5.0", "Content-Type": "application/xml", "Referer": "https://dis.kofia.or.kr/"},
     )
     with urllib.request.urlopen(req, timeout=180) as r:
-        return parse_day(r.read().decode("utf-8"))
+        body = r.read()
+        try:
+            return parse_day(body.decode("utf-8"))
+        except ValueError:
+            text = body.decode("utf-8", "replace")
+            print("응답", r.status, r.headers.get("Content-Type"), r.headers.get("Content-Length"), len(body))
+            print("앞:", repr(text[:600]))
+            print("뒤:", repr(text[-300:]), flush=True)
+            raise
 
 
 def norm(name):
